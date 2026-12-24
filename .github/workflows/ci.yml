@@ -39,4 +39,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push ghcr.io/dragundaniel/pdm-api
+          # The registry can need some seconds to find a layer that it has just received, and until
+          # then it refuses the image. The second attempt only sends what is missing.
+          docker push ghcr.io/dragundaniel/pdm-api ||
+            { sleep 30; docker push ghcr.io/dragundaniel/pdm-api; }
