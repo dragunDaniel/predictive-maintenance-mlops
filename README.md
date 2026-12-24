@@ -18,6 +18,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 7 | API: [predictions from the last 24 hours of a machine](docs/adr/0005-prediction-api.md) | Done |
 | 8 | Packaging: [container image with the API and the model](docs/adr/0006-container-image.md) | Done |
 | 9 | Automation: [tests and image on every push](.github/workflows/ci.yml) | Done |
+| 10 | Publication: [container image on GitHub](https://github.com/dragunDaniel/predictive-maintenance-mlops/pkgs/container/pdm-api) | Done |
 
 ## Quickstart
 
@@ -39,7 +40,7 @@ python scripts/final_comparison.py   # score the test months, never to choose or
 python -m pytest
 ```
 
-On every push, GitHub Actions downloads the data, runs the tests on Linux and builds the container image.
+On every push, GitHub Actions downloads the data, runs the tests on Linux and builds the container image. Pushes to `main` also publish it.
 
 ## Data
 
@@ -109,14 +110,26 @@ print(httpx2.post("http://127.0.0.1:8000/predict", json=request).text)
 
 That component failed 24 hours after the last reading. An alarm stands for 48 hours, even if a later answer does not repeat it. [ADR 0005](docs/adr/0005-prediction-api.md) explains the design, and the running server documents every field at `http://127.0.0.1:8000/docs`.
 
-The same API runs in a container. The image includes the model that `train_model.py` saved:
+### With Docker
+
+Every push to `main` that passes the tests publishes the API as a container image, with the model inside. It needs neither Python nor the dataset:
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 --platform linux/amd64 ghcr.io/dragundaniel/pdm-api
+```
+
+To try it, open `http://127.0.0.1:8000/docs`, unfold `POST /predict`, press *Try it out* and then *Execute*. The request is already there, and it is the one above.
+
+Keep the `127.0.0.1`. The API has no authentication, and without that address the port would be open to the network.
+
+To build the image from a local copy, save the model with `train_model.py` first:
 
 ```bash
 docker build -t pdm-api .
 docker run --rm -p 127.0.0.1:8000:8000 pdm-api
 ```
 
-Keep the `127.0.0.1`. The API has no authentication, and without that address the port would be open to the network. [ADR 0006](docs/adr/0006-container-image.md) records the choices behind the image.
+[ADR 0006](docs/adr/0006-container-image.md) records the choices behind the image.
 
 ## Layout
 
