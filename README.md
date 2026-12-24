@@ -11,8 +11,9 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 0 | Repository structure, tooling and working rules | Done |
 | 1 | Reproducible raw data and [audit](docs/01_raw_data_audit.md) | Done |
 | 2 | ETL: [hourly inputs and targets](docs/adr/0001-hourly-inputs-and-targets.md) | Done |
+| 3 | Evaluation: [periods, alarm score and baseline rules](docs/adr/0002-evaluation-protocol.md) | Done |
 
-The `features`, `models` and `api` packages are placeholders until their phases start.
+The `features` and `api` packages are placeholders until their phases start.
 
 ## Quickstart
 
@@ -26,6 +27,7 @@ python -m pip install -e ".[dev]"
 python scripts/download_data.py      # 32 MB download, no account needed
 python scripts/audit_raw_data.py     # rebuild the audit report
 python scripts/build_dataset.py      # write the model tables to data/processed
+python scripts/evaluate_baseline.py  # score the rules that a model has to beat
 python -m pytest
 ```
 
@@ -38,6 +40,10 @@ The *Microsoft Azure Predictive Maintenance* dataset covers 100 machines during 
 The CSV files are not stored in this repository. The download script fetches a pinned version from [Kaggle](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) and checks every file against the SHA-256 values in [`data/raw/manifest.json`](data/raw/manifest.json).
 
 `scripts/build_dataset.py` turns the raw files into two tables with one row per machine and hour. `inputs.parquet` holds what was recorded up to that hour, and `targets.parquet` holds the hours until each component fails next. They are separate files because the targets describe the future.
+
+## Evaluation
+
+A rule without a model already detects every failure in the validation months, because the data is simulated and failures fall on scheduled visits. Models are therefore compared without the visit calendar, on three numbers: failures detected, false alarms and hours of notice. [ADR 0002](docs/adr/0002-evaluation-protocol.md) has the protocol and the results to beat.
 
 ## Layout
 
