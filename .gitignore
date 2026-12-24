@@ -1,0 +1,87 @@
+# Root-level folders are anchored with a leading slash on purpose: an unanchored
+# "data/" or "models/" would also ignore src/pdm/data/ and src/pdm/models/.
+
+# --- Datasets: keep only the folders and the checksum manifest ---------------
+/data/raw/*
+/data/interim/*
+/data/processed/*
+!/data/*/.gitkeep
+!/data/raw/manifest.json
+*.parquet
+*.feather
+*.arrow
+*.duckdb
+
+# --- Secrets and local configuration -----------------------------------------
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+.claude/settings.local.json
+CLAUDE.local.md
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+/build/
+/dist/
+*.egg-info/
+*.egg
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# --- Notebooks ---------------------------------------------------------------
+.ipynb_checkpoints/
+
+# --- Model artifacts ---------------------------------------------------------
+/models/
+/artifacts/
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.keras
+*.safetensors
+*.cbm
+*.ubj
+catboost_info/
+lightning_logs/
+optuna*.db
+
+# --- MLflow ------------------------------------------------------------------
+mlruns/
+mlartifacts/
+mlflow.db*
+
+# --- Docker ------------------------------------------------------------------
+.docker/
+compose.override.y*ml
+docker-compose.override.y*ml
+
+# --- Logs, editors and operating systems --------------------------------------
+*.log
+logs/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
