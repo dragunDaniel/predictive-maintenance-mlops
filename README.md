@@ -12,8 +12,9 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 1 | Reproducible raw data and [audit](docs/01_raw_data_audit.md) | Done |
 | 2 | ETL: [hourly inputs and targets](docs/adr/0001-hourly-inputs-and-targets.md) | Done |
 | 3 | Evaluation: [periods, alarm score and baseline rules](docs/adr/0002-evaluation-protocol.md) | Done |
+| 4 | Features: [sensor averages and error counts](docs/adr/0003-feature-windows.md) | Done |
 
-The `features` and `api` packages are placeholders until their phases start.
+The `api` package is a placeholder until its phase starts.
 
 ## Quickstart
 
@@ -39,7 +40,7 @@ The *Microsoft Azure Predictive Maintenance* dataset covers 100 machines during 
 
 The CSV files are not stored in this repository. The download script fetches a pinned version from [Kaggle](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) and checks every file against the SHA-256 values in [`data/raw/manifest.json`](data/raw/manifest.json).
 
-`scripts/build_dataset.py` turns the raw files into two tables with one row per machine and hour. `inputs.parquet` holds what was recorded up to that hour, and `targets.parquet` holds the hours until each component fails next. They are separate files because the targets describe the future.
+`scripts/build_dataset.py` turns the raw files into three tables with one row per machine and hour. `inputs.parquet` holds what was recorded up to that hour, `features.parquet` summarizes the recent past for the model, and `targets.parquet` holds the hours until each component fails next. Targets have their own file because they describe the future.
 
 ## Evaluation
 
