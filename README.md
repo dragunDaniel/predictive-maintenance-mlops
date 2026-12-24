@@ -1,0 +1,50 @@
+# Predictive Maintenance MLOps
+
+Estimate which machines in a fleet are about to fail, and which component will cause it, early enough to plan the repair. The project takes that problem from raw files to a served model: reproducible data, leakage-free features, time-aware evaluation and a prediction API.
+
+## Status
+
+Work advances in phases. Each one starts only after the previous one is approved.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Repository structure, tooling and working rules | Done |
+| 1 | Reproducible raw data and [audit](docs/01_raw_data_audit.md) | Done |
+| 2 | ETL | Waiting for approval |
+
+The `features`, `models` and `api` packages are placeholders until their phases start.
+
+## Quickstart
+
+Requires Python 3.12 or later.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+
+python scripts/download_data.py      # 32 MB download, no account needed
+python scripts/audit_raw_data.py     # rebuild the audit report
+python -m pytest
+```
+
+## Data
+
+The *Microsoft Azure Predictive Maintenance* dataset covers 100 machines during 2015: hourly sensor readings, error logs, component replacements, failures and machine metadata.
+
+**The data is simulated.** Microsoft published it with its 2016 Predictive Maintenance Modelling Guide. Results obtained here demonstrate engineering practice and say nothing about the reliability of real equipment.
+
+The CSV files are not stored in this repository. The download script fetches a pinned version from [Kaggle](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) and checks every file against the SHA-256 values in [`data/raw/manifest.json`](data/raw/manifest.json).
+
+## Layout
+
+```text
+src/pdm/      production package: data, features, models, api
+scripts/      command-line entry points
+data/         raw, interim and processed files (not versioned)
+notebooks/    exploration only
+tests/        data validation and unit tests
+docs/         audits, and decision records in docs/adr
+```
+
+The working rules are in [CLAUDE.md](CLAUDE.md).
