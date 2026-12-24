@@ -28,7 +28,8 @@ jobs:
       # The image includes the saved model, which is not in the repository.
       - run: python scripts/build_dataset.py
       - run: python scripts/train_model.py
-      - run: docker build -t ghcr.io/dragundaniel/pdm-api .
+      # The second tag is the commit, so that an image can still be run after a newer one replaces it.
+      - run: docker build -t ghcr.io/dragundaniel/pdm-api -t ghcr.io/dragundaniel/pdm-api:${GITHUB_SHA::7} .
       # The tests run outside the image, so they cannot tell whether it starts.
       - run: |
           docker run --publish 127.0.0.1:8000:8000 ghcr.io/dragundaniel/pdm-api &
@@ -41,5 +42,5 @@ jobs:
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           # The registry can need some seconds to find a layer that it has just received, and until
           # then it refuses the image. The second attempt only sends what is missing.
-          docker push ghcr.io/dragundaniel/pdm-api ||
-            { sleep 30; docker push ghcr.io/dragundaniel/pdm-api; }
+          docker push --all-tags ghcr.io/dragundaniel/pdm-api ||
+            { sleep 30; docker push --all-tags ghcr.io/dragundaniel/pdm-api; }
