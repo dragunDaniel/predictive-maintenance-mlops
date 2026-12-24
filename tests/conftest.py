@@ -9,6 +9,7 @@ import pytest
 from pdm.data.acquisition import missing_files
 from pdm.data.etl import build_inputs, build_targets
 from pdm.data.schemas import RAW_SCHEMAS, load_raw_table
+from pdm.features.windows import build_features
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 
@@ -46,3 +47,8 @@ def inputs(tables) -> pd.DataFrame:
 @pytest.fixture(scope="session")
 def targets(tables) -> pd.DataFrame:
     return build_targets(tables)
+
+
+@pytest.fixture(scope="session")
+def features(inputs) -> pd.DataFrame:
+    return build_features(inputs)

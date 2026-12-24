@@ -11,11 +11,6 @@ from pdm.data.etl import ERROR_TYPES, build_inputs
 from pdm.features.windows import SENSORS, build_features
 
 
-@pytest.fixture(scope="module")
-def features(inputs) -> pd.DataFrame:
-    return build_features(inputs)
-
-
 def test_features_follow_the_rows_of_the_inputs(inputs, features):
     assert_frame_equal(features[KEY], inputs[KEY])
 
