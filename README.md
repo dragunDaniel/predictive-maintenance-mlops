@@ -16,6 +16,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 5 | Model: [one small decision tree per component](docs/adr/0004-main-model.md) | Done |
 | 6 | Final comparison: [main model on the test months](docs/adr/0004-main-model.md#result) | Done |
 | 7 | API: [predictions from the last 24 hours of a machine](docs/adr/0005-prediction-api.md) | Done |
+| 8 | Packaging: [container image with the API and the model](docs/adr/0006-container-image.md) | Done |
 
 ## Quickstart
 
@@ -104,6 +105,15 @@ print(httpx2.post("http://127.0.0.1:8000/predict", json=request).text)
 ```
 
 That component failed 24 hours after the last reading. An alarm stands for 48 hours, even if a later answer does not repeat it. [ADR 0005](docs/adr/0005-prediction-api.md) explains the design, and the running server documents every field at `http://127.0.0.1:8000/docs`.
+
+The same API runs in a container. The image includes the model that `train_model.py` saved:
+
+```bash
+docker build -t pdm-api .
+docker run --rm -p 127.0.0.1:8000:8000 pdm-api
+```
+
+Keep the `127.0.0.1`. The API has no authentication, and without that address the port would be open to the network. [ADR 0006](docs/adr/0006-container-image.md) records the choices behind the image.
 
 ## Layout
 
