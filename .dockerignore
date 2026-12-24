@@ -1,0 +1,9 @@
+# Everything stays out of the image except what the Dockerfile copies.
+*
+!pyproject.toml
+!README.md
+!src
+!scripts/serve_model.py
+!models/main_model.pkl
+**/__pycache__
+**/*.egg-info
