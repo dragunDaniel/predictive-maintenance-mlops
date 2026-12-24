@@ -18,4 +18,4 @@ The API needs Python, a set of packages and a saved model. A container image put
 
 - A new model needs a new image.
 - The image takes about 950 MB of disk, or 220 MB when it is compressed for a transfer. Most of it is pandas, SciPy, scikit-learn and pyarrow. Only the ETL uses pyarrow, but leaving it out would mean keeping two lists of dependencies.
-- The unit tests also pass on Linux, run once inside the image. Nothing repeats that run automatically.
+- The unit tests also pass on Linux, run once inside the image. Since phase 9, a [workflow](../../.github/workflows/ci.yml) runs them on Linux and builds the image on every push to GitHub.

@@ -17,6 +17,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 6 | Final comparison: [main model on the test months](docs/adr/0004-main-model.md#result) | Done |
 | 7 | API: [predictions from the last 24 hours of a machine](docs/adr/0005-prediction-api.md) | Done |
 | 8 | Packaging: [container image with the API and the model](docs/adr/0006-container-image.md) | Done |
+| 9 | Automation: [tests and image on every push](.github/workflows/ci.yml) | Done |
 
 ## Quickstart
 
@@ -37,6 +38,8 @@ python scripts/compare_models.py     # reproduce the comparison of ADR 0004
 python scripts/final_comparison.py   # score the test months, never to choose or tune a model
 python -m pytest
 ```
+
+On every push, GitHub Actions downloads the data, runs the tests on Linux and builds the container image.
 
 ## Data
 
