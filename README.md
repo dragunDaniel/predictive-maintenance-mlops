@@ -15,8 +15,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 4 | Features: [sensor averages and error counts](docs/adr/0003-feature-windows.md) | Done |
 | 5 | Model: [one small decision tree per component](docs/adr/0004-main-model.md) | Done |
 | 6 | Final comparison: [main model on the test months](docs/adr/0004-main-model.md#result) | Done |
-
-The `api` package is a placeholder until its phase starts.
+| 7 | API: [predictions from the last 24 hours of a machine](docs/adr/0005-prediction-api.md) | Done |
 
 ## Quickstart
 
@@ -63,12 +62,56 @@ The main model is one decision tree with two levels per component. An alarm need
 
 [ADR 0004](docs/adr/0004-main-model.md) compares it with other models and shows what it learned.
 
+## Prediction API
+
+```bash
+python scripts/train_model.py        # save the main model to models/
+python scripts/serve_model.py        # serve it on this computer until Ctrl+C
+```
+
+`POST /predict` takes the last 24 hours of one machine and names the components that are more likely than not to fail in the next 48. With the server running, this asks about a real machine from the dataset:
+
+```python
+import httpx2
+import pandas as pd
+
+inputs = pd.read_parquet("data/processed/inputs.parquet")
+last_day = inputs["datetime"].between("2015-09-01 07:00", "2015-09-02 06:00")
+readings = [
+    {
+        "datetime": hour["datetime"].isoformat(),
+        **{sensor: hour[sensor] for sensor in ("volt", "rotate", "pressure", "vibration")},
+        "errors": [name for name in hour if name.startswith("error") and hour[name]],
+    }
+    for hour in inputs[last_day & (inputs["machineID"] == 26)].to_dict("records")
+]
+request = {"machineID": 26, "readings": readings}
+print(httpx2.post("http://127.0.0.1:8000/predict", json=request).text)
+```
+
+```json
+{
+  "machineID": 26,
+  "datetime": "2015-09-02T06:00:00",
+  "alarms": ["comp1"],
+  "probability": {
+    "comp1": 0.8862973760932945,
+    "comp2": 0.0013964398058075895,
+    "comp3": 0.00036543128091764656,
+    "comp4": 0.001216826559725753
+  }
+}
+```
+
+That component failed 24 hours after the last reading. An alarm stands for 48 hours, even if a later answer does not repeat it. [ADR 0005](docs/adr/0005-prediction-api.md) explains the design, and the running server documents every field at `http://127.0.0.1:8000/docs`.
+
 ## Layout
 
 ```text
 src/pdm/      production package: data, features, models, api
 scripts/      command-line entry points
 data/         raw, interim and processed files (not versioned)
+models/       saved model (not versioned)
 notebooks/    exploration only
 tests/        data validation and unit tests
 docs/         audits, and decision records in docs/adr

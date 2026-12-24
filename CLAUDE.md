@@ -26,6 +26,8 @@ python scripts/analyze_windows.py   # reproduce the figures of ADR 0003
 python scripts/evaluate_model.py    # score the main model against the error rule
 python scripts/compare_models.py    # reproduce the comparison of ADR 0004
 python scripts/final_comparison.py  # score the test months, never to choose or tune a model
+python scripts/train_model.py       # save the main model to models/
+python scripts/serve_model.py       # serve the saved model on this computer
 python -m pytest                    # data validation and unit tests
 python -m ruff check .              # lint
 python -m ruff format .             # format
