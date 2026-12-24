@@ -7,6 +7,7 @@ from pandas.testing import assert_frame_equal
 from pdm.data.audit import HOUR, KEY
 from pdm.data.etl import build_targets
 from pdm.models.evaluation import (
+    BACKTEST,
     HORIZON_HOURS,
     PERIODS,
     Score,
@@ -17,10 +18,18 @@ from pdm.models.evaluation import (
 
 
 def test_periods_follow_each_other_and_cover_every_reading(targets):
-    (first, train_end), (validation_start, validation_end), (test_start, last) = PERIODS.values()
+    (first, train_end), (validation_start, validation_end), (test_start, last) = (
+        PERIODS[name] for name in ("train", "validation", "test")
+    )
     assert (first, last) == (targets["datetime"].min(), targets["datetime"].max())
     assert validation_start - train_end == HOUR
     assert test_start - validation_end == HOUR
+
+
+def test_backtest_periods_follow_each_other_until_training_ends():
+    starts, ends = zip(*(PERIODS[name] for name in BACKTEST), strict=True)
+    assert [end + HOUR for end in ends[:-1]] == list(starts[1:])
+    assert ends[-1] == PERIODS["train"][1]
 
 
 @pytest.mark.parametrize(
@@ -59,6 +68,13 @@ def test_labels_are_settled_before_the_next_period(known_at, targets, period):
 def test_alarms_at_a_known_distance_from_every_failure(targets, hours_before, expected):
     alarm = hours_to_failure(targets).isin(hours_before)
     assert score_alarms(targets, alarm, "validation") == expected
+
+
+def test_an_alarm_that_names_another_component_is_false(targets):
+    """Of the 20 failures of comp1, one comes together with a failure of comp4."""
+    alarm = targets["hours_to_comp1"] <= HORIZON_HOURS
+    assert score_alarms(targets, alarm, "validation", ["comp1"]) == Score(20, 20, 0, 47)
+    assert score_alarms(targets, alarm, "validation", ["comp4"]) == Score(26, 1, 19, 47)
 
 
 @pytest.mark.parametrize(("hours_apart", "false_alarms"), [(1, 30), (24, 30), (48, 30), (72, 20)])
