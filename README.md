@@ -10,7 +10,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 |---|---|---|
 | 0 | Repository structure, tooling and working rules | Done |
 | 1 | Reproducible raw data and [audit](docs/01_raw_data_audit.md) | Done |
-| 2 | ETL | Waiting for approval |
+| 2 | ETL: [hourly inputs and targets](docs/adr/0001-hourly-inputs-and-targets.md) | Done |
 
 The `features`, `models` and `api` packages are placeholders until their phases start.
 
@@ -25,6 +25,7 @@ python -m pip install -e ".[dev]"
 
 python scripts/download_data.py      # 32 MB download, no account needed
 python scripts/audit_raw_data.py     # rebuild the audit report
+python scripts/build_dataset.py      # write the model tables to data/processed
 python -m pytest
 ```
 
@@ -35,6 +36,8 @@ The *Microsoft Azure Predictive Maintenance* dataset covers 100 machines during 
 **The data is simulated.** Microsoft published it with its 2016 Predictive Maintenance Modelling Guide. Results obtained here demonstrate engineering practice and say nothing about the reliability of real equipment.
 
 The CSV files are not stored in this repository. The download script fetches a pinned version from [Kaggle](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) and checks every file against the SHA-256 values in [`data/raw/manifest.json`](data/raw/manifest.json).
+
+`scripts/build_dataset.py` turns the raw files into two tables with one row per machine and hour. `inputs.parquet` holds what was recorded up to that hour, and `targets.parquet` holds the hours until each component fails next. They are separate files because the targets describe the future.
 
 ## Layout
 
