@@ -23,6 +23,8 @@ python scripts/audit_raw_data.py    # rebuild docs/01_raw_data_audit.md
 python scripts/build_dataset.py     # rebuild the model tables in data/processed/
 python scripts/evaluate_baseline.py # score the rules that a model has to beat
 python scripts/analyze_windows.py   # reproduce the figures of ADR 0003
+python scripts/evaluate_model.py    # score the main model against the error rule
+python scripts/compare_models.py    # reproduce the comparison of ADR 0004
 python -m pytest                    # data validation and unit tests
 python -m ruff check .              # lint
 python -m ruff format .             # format

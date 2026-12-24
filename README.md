@@ -13,6 +13,7 @@ Work advances in phases. Each one starts only after the previous one is approved
 | 2 | ETL: [hourly inputs and targets](docs/adr/0001-hourly-inputs-and-targets.md) | Done |
 | 3 | Evaluation: [periods, alarm score and baseline rules](docs/adr/0002-evaluation-protocol.md) | Done |
 | 4 | Features: [sensor averages and error counts](docs/adr/0003-feature-windows.md) | Done |
+| 5 | Model: [one small decision tree per component](docs/adr/0004-main-model.md) | Done |
 
 The `api` package is a placeholder until its phase starts.
 
@@ -30,6 +31,8 @@ python scripts/audit_raw_data.py     # rebuild the audit report
 python scripts/build_dataset.py      # write the model tables to data/processed
 python scripts/evaluate_baseline.py  # score the rules that a model has to beat
 python scripts/analyze_windows.py    # reproduce the figures of ADR 0003
+python scripts/evaluate_model.py     # score the main model against the error rule
+python scripts/compare_models.py     # reproduce the comparison of ADR 0004
 python -m pytest
 ```
 
@@ -46,6 +49,15 @@ The CSV files are not stored in this repository. The download script fetches a p
 ## Evaluation
 
 A rule without a model already detects every failure in the validation months, because the data is simulated and failures fall on scheduled visits. Models are therefore compared without the visit calendar, on three numbers: failures detected, false alarms and hours of notice. [ADR 0002](docs/adr/0002-evaluation-protocol.md) has the protocol and the results to beat.
+
+The main model is one decision tree with two levels per component. An alarm needs both an error and a shift in the sensor that goes with it, and it names the component. In the validation months, which played no part in the choice of the model:
+
+| Alarm | Failures detected | False alarms | Median notice |
+|---|---|---|---|
+| Rule: any error | 102 of 102 | 412 | 23 hours |
+| Main model | 102 of 102 | 19 | 23 hours |
+
+[ADR 0004](docs/adr/0004-main-model.md) compares it with other models and shows what it learned.
 
 ## Layout
 
