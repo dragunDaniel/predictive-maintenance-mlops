@@ -11,6 +11,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pandas>=3.0,<4",
     "pyarrow>=27,<28",
+    "scikit-learn>=1.10,<2",
 ]
 
 [project.optional-dependencies]
