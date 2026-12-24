@@ -1,1 +1,1 @@
-"""Model training and evaluation. Empty until its phase is approved."""
+"""Baseline rules and evaluation. Model training is added in its own phase."""
