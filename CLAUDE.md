@@ -20,6 +20,7 @@ Run them inside the project's virtual environment.
 python -m pip install -e ".[dev]"   # install the package and the development tools
 python scripts/download_data.py     # fetch the raw files, or verify the ones already present
 python scripts/audit_raw_data.py    # rebuild docs/01_raw_data_audit.md
+python scripts/build_dataset.py     # rebuild the model tables in data/processed/
 python -m pytest                    # data validation and unit tests
 python -m ruff check .              # lint
 python -m ruff format .             # format
