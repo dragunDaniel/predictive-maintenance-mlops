@@ -17,6 +17,14 @@ def build_features(inputs: pd.DataFrame) -> pd.DataFrame:
     """Return, for each input row, every feature that the main model may use.
 
     The two keys only identify the row. Using them as features would reveal the visit calendar.
+    """
+    machines = inputs.set_index(KEY)[["model", "age"]]
+    return pd.concat([summarize_windows(inputs), machines], axis=1).reset_index()
+
+
+def summarize_windows(inputs: pd.DataFrame) -> pd.DataFrame:
+    """Return the sensor averages and the error counts of each input row, indexed by its keys.
+
     A window is left missing until the machine has a reading for each of its hours.
     """
     history = inputs.set_index("datetime").groupby("machineID")
@@ -28,6 +36,5 @@ def build_features(inputs: pd.DataFrame) -> pd.DataFrame:
     columns = [
         *(a.add_suffix(f"_mean_{h}h") for a, h in zip(averages, SENSOR_WINDOWS, strict=True)),
         errors.add_suffix(f"_count_{ERROR_WINDOW}h"),
-        inputs.set_index(KEY)[["model", "age"]],
     ]
-    return pd.concat(columns, axis=1).reset_index()
+    return pd.concat(columns, axis=1)
