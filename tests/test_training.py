@@ -2,7 +2,9 @@
 
 import pandas as pd
 import pytest
+import sklearn
 from numpy.testing import assert_array_equal
+from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.multioutput import MultiOutputClassifier
 from sklearn.tree import DecisionTreeClassifier
 
@@ -10,7 +12,14 @@ from pdm.data.audit import HOUR
 from pdm.data.etl import COMPONENTS, build_inputs, build_targets
 from pdm.features.windows import build_features
 from pdm.models.evaluation import BACKTEST, PERIODS, Score, score_alarms
-from pdm.models.training import SIGNALS, fit_model, model_alarms
+from pdm.models.training import (
+    SIGNALS,
+    failure_probability,
+    fit_model,
+    load_model,
+    model_alarms,
+    save_model,
+)
 
 
 @pytest.fixture(scope="module")
@@ -104,3 +113,39 @@ def test_another_classifier_can_be_fitted(features, targets):
 def test_tables_with_different_rows_are_rejected(features, targets):
     with pytest.raises(ValueError, match="same rows"):
         fit_model(features, targets[::-1], cutoff=PERIODS["March-April"][0])
+
+
+def test_probability_is_the_share_of_training_hours_before_a_failure(models, features, targets):
+    rows = (
+        (targets["datetime"] < PERIODS["validation"][0] - 48 * HOUR)
+        & ~targets["failure_hour"]
+        & features[SIGNALS].notna().all(axis=1)
+    )
+    probability = failure_probability(models["validation"], features[rows])
+    for component in COMPONENTS:
+        fails_soon = targets.loc[rows, f"hours_to_{component}"] <= 48
+        share = fails_soon.groupby(probability[component]).mean()
+        assert share.tolist() == pytest.approx(share.index.tolist())
+
+
+def test_alarm_means_more_likely_than_not(models, alarms, features):
+    complete = features[SIGNALS].notna().all(axis=1)
+    probability = failure_probability(models["validation"], features[complete])
+    assert (probability > 0.5).equals(alarms[complete])
+
+
+def test_saved_model_gives_the_same_answers(models, features, tmp_path):
+    path = tmp_path / "models" / "model.pkl"
+    save_model(models["validation"], path)
+    complete = features[features[SIGNALS].notna().all(axis=1)]
+    expected = failure_probability(models["validation"], complete)
+    assert failure_probability(load_model(path), complete).equals(expected)
+
+
+def test_model_saved_with_another_version_is_refused(models, tmp_path):
+    path = tmp_path / "model.pkl"
+    save_model(models["validation"], path)
+    version = sklearn.__version__.encode()
+    path.write_bytes(path.read_bytes().replace(version, b"0" * len(version)))
+    with pytest.raises(InconsistentVersionWarning):
+        load_model(path)

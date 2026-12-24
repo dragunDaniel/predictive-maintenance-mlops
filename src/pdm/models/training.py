@@ -1,10 +1,15 @@
-"""Fit the main model, one small decision tree per component, and raise its alarms.
+"""Fit the main model, one small decision tree per component, save it and raise its alarms.
 
 The reasons are in docs/adr/0004-main-model.md.
 """
 
+import pickle
+import warnings
+from pathlib import Path
+
 import pandas as pd
 from sklearn.base import ClassifierMixin
+from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.multioutput import MultiOutputClassifier
 from sklearn.tree import DecisionTreeClassifier
 
@@ -52,3 +57,29 @@ def model_alarms(model: MultiOutputClassifier, features: pd.DataFrame) -> pd.Dat
     alarms = pd.DataFrame(False, index=features.index, columns=list(COMPONENTS))
     alarms[complete] = model.predict(features.loc[complete, SIGNALS])
     return alarms
+
+
+def failure_probability(model: MultiOutputClassifier, features: pd.DataFrame) -> pd.DataFrame:
+    """Return the chance that each component fails soon. Every window has to be complete.
+
+    It is the share of the training hours in the same branch of the tree that came before a failure.
+    """
+    chances = model.predict_proba(features[SIGNALS])
+    columns = {component: p[:, 1] for component, p in zip(COMPONENTS, chances, strict=True)}
+    return pd.DataFrame(columns, index=features.index)
+
+
+def save_model(model: MultiOutputClassifier, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pickle.dumps(model))
+
+
+def load_model(path: Path) -> MultiOutputClassifier:
+    """Open a file written by ``save_model``, and no other: a pickle file can run any code.
+
+    A model saved with another version of scikit-learn is refused, because it could answer
+    something else.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", InconsistentVersionWarning)
+        return pickle.loads(path.read_bytes())
