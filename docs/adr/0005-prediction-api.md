@@ -14,7 +14,7 @@ The [main model](0004-main-model.md) reads averages and counts over the last 24 
 3. **The answer covers the 48 hours after the last reading.** `alarms` names the components that are more likely than not to fail. `probability` gives the chance for each component, which is the share of the training hours in the same branch of its tree that came before a failure. Those shares held up in the validation months. The branches that raise an alarm give 88% or more, and at least 94% of their hours came before a failure. The others give 16% or less, and at most 19% did.
 4. **The saved model is the one that was measured.** `python scripts/train_model.py` fits it again on the training months and writes `models/main_model.pkl`, which is not versioned. Adding later months would give it more data, but the scores in ADR 0004 would no longer describe it.
 5. **The file is a pickle, which needs no extra package.** Opening a pickle can run any code, so the API only opens the file written by that script. It refuses a model saved with another version of scikit-learn.
-6. **The server only listens on this computer.** It has no authentication, so nobody else should be able to reach it.
+6. **The server only listens on this computer unless it is told otherwise.** It has no authentication, so nobody else should be able to reach it. [ADR 0006](0006-container-image.md) keeps that limit in the container.
 
 ## Consequences
 
