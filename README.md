@@ -29,6 +29,7 @@ python scripts/download_data.py      # 32 MB download, no account needed
 python scripts/audit_raw_data.py     # rebuild the audit report
 python scripts/build_dataset.py      # write the model tables to data/processed
 python scripts/evaluate_baseline.py  # score the rules that a model has to beat
+python scripts/analyze_windows.py    # reproduce the figures of ADR 0003
 python -m pytest
 ```
 
