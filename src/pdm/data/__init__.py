@@ -1,1 +1,1 @@
-"""Raw data acquisition and audit."""
+"""Raw data acquisition, audit and ETL."""
