@@ -1,16 +1,23 @@
-# Runs the tests and builds the image on every push.
+# Runs the tests and builds the image on every push. From main, it also publishes the image.
 name: CI
 
 on: push
 
 permissions:
   contents: read
+  packages: write
+
+# One run at a time per branch, so that an older image never replaces a newer one.
+concurrency: ${{ github.ref }}
 
 jobs:
   tests-and-image:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The token can publish images, so the packages installed below must not find it.
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12" # the version in the Dockerfile
@@ -21,4 +28,15 @@ jobs:
       # The image includes the saved model, which is not in the repository.
       - run: python scripts/build_dataset.py
       - run: python scripts/train_model.py
-      - run: docker build -t pdm-api .
+      - run: docker build -t ghcr.io/dragundaniel/pdm-api .
+      # The tests run outside the image, so they cannot tell whether it starts.
+      - run: |
+          docker run --publish 127.0.0.1:8000:8000 ghcr.io/dragundaniel/pdm-api &
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors \
+            --output /dev/null http://127.0.0.1:8000/docs
+      - if: github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push ghcr.io/dragundaniel/pdm-api

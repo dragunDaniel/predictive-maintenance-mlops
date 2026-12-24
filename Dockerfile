@@ -14,6 +14,9 @@ RUN --mount=type=cache,target=/root/.cache/pip pip install .
 COPY scripts/serve_model.py scripts/
 COPY models/main_model.pkl models/
 
+# Links the published image to this repository.
+LABEL org.opencontainers.image.source=https://github.com/dragunDaniel/predictive-maintenance-mlops
+
 USER nobody
 EXPOSE 8000
 CMD ["python", "scripts/serve_model.py", "--host", "0.0.0.0"]
