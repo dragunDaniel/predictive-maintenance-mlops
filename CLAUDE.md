@@ -21,6 +21,7 @@ python -m pip install -e ".[dev]"   # install the package and the development to
 python scripts/download_data.py     # fetch the raw files, or verify the ones already present
 python scripts/audit_raw_data.py    # rebuild docs/01_raw_data_audit.md
 python scripts/build_dataset.py     # rebuild the model tables in data/processed/
+python scripts/evaluate_baseline.py # score the rules that a model has to beat
 python -m pytest                    # data validation and unit tests
 python -m ruff check .              # lint
 python -m ruff format .             # format
