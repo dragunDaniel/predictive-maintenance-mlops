@@ -24,6 +24,9 @@ dev = [
     "ruff>=0.14",
 ]
 
+[tool.setuptools.package-data]
+"pdm.api" = ["example_request.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"

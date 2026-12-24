@@ -3,8 +3,10 @@
 The reasons are in docs/adr/0005-prediction-api.md.
 """
 
+import json
 from datetime import timedelta
 from itertools import pairwise
+from pathlib import Path
 from typing import Annotated, Literal
 
 import pandas as pd
@@ -30,6 +32,9 @@ HISTORY_HOURS = max(ERROR_WINDOW, *SENSOR_WINDOWS)
 # The highest reading in the dataset is 695, so this only stops values that are clearly wrong.
 SensorValue = Annotated[FiniteFloat, Field(ge=0, le=10_000)]
 
+# A real request, ready to send from the documentation page. Component 1 failed 24 hours later.
+EXAMPLE = json.loads(Path(__file__).with_name("example_request.json").read_text(encoding="utf-8"))
+
 
 class Reading(BaseModel):
     """What the machine logged during one hour. ``errors`` is an empty list if there were none."""
@@ -47,7 +52,7 @@ class Reading(BaseModel):
 class MachineHistory(BaseModel):
     """The last 24 hours of one machine, with one reading per hour and the oldest first."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"examples": [EXAMPLE]})
 
     machineID: int
     readings: list[Reading] = Field(min_length=HISTORY_HOURS, max_length=HISTORY_HOURS)

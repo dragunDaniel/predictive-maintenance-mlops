@@ -58,6 +58,14 @@ def test_answers_match_the_tables(client, model, inputs, features):
         }
 
 
+def test_documentation_has_a_real_request_ready(client, inputs):
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["MachineHistory"]
+    [example] = schema["examples"]
+    hour = (inputs["machineID"] == 26) & (inputs["datetime"] == "2015-09-02 06:00")
+    assert example == request_for(inputs, inputs.index[hour].item())
+    assert client.post("/predict", json=example).json()["alarms"] == ["comp1"]
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
