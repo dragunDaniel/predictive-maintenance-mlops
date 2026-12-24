@@ -11,24 +11,6 @@ from pdm.data.schemas import RawDataError
 HOURS_TO = [f"hours_to_{component}" for component in COMPONENTS]
 
 
-@pytest.fixture(scope="module")
-def inputs(tables) -> pd.DataFrame:
-    return build_inputs(tables)
-
-
-@pytest.fixture(scope="module")
-def targets(tables) -> pd.DataFrame:
-    return build_targets(tables)
-
-
-def known_at(tables: dict[str, pd.DataFrame], moment: pd.Timestamp) -> dict[str, pd.DataFrame]:
-    """Return the raw tables without anything stamped after ``moment``."""
-    return {
-        name: table[table["datetime"] <= moment] if "datetime" in table else table
-        for name, table in tables.items()
-    }
-
-
 def keys(table: pd.DataFrame, selected: pd.Series) -> pd.DataFrame:
     return table.loc[selected, KEY].sort_values(KEY, ignore_index=True)
 
@@ -62,18 +44,18 @@ def test_every_event_lands_in_its_own_hour(tables, inputs):
         pytest.param("2015-12-31 05:00", id="hour before the last failures"),
     ],
 )
-def test_inputs_do_not_change_when_the_future_is_removed(tables, inputs, moment):
+def test_inputs_do_not_change_when_the_future_is_removed(known_at, inputs, moment):
     moment = pd.Timestamp(moment)
     past = inputs[inputs["datetime"] <= moment].reset_index(drop=True)
-    assert_frame_equal(build_inputs(known_at(tables, moment)), past, check_exact=True)
+    assert_frame_equal(build_inputs(known_at(moment)), past, check_exact=True)
 
 
-def test_targets_do_not_claim_outcomes_after_the_last_record(tables, targets):
+def test_targets_do_not_claim_outcomes_after_the_last_record(known_at, targets):
     moment = pd.Timestamp("2015-07-01 00:00")
     past = targets[targets["datetime"] <= moment].reset_index(drop=True)
     past["hours_observed"] = (moment - past["datetime"]) // HOUR
     past[HOURS_TO] = past[HOURS_TO].where(past[HOURS_TO].le(past["hours_observed"], axis=0))
-    assert_frame_equal(build_targets(known_at(tables, moment)), past)
+    assert_frame_equal(build_targets(known_at(moment)), past)
 
 
 @pytest.mark.parametrize(
