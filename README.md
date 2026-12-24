@@ -120,6 +120,8 @@ docker run --rm -p 127.0.0.1:8000:8000 --platform linux/amd64 ghcr.io/dragundani
 
 To try it, open `http://127.0.0.1:8000/docs`, unfold `POST /predict`, press *Try it out* and then *Execute*. The request is already there, and it is the one above.
 
+That name always points to the newest image. An older one is still available under the first seven characters of its commit, as in `ghcr.io/dragundaniel/pdm-api:20db6cb`. GitHub lists [all of them](https://github.com/dragunDaniel/predictive-maintenance-mlops/pkgs/container/pdm-api/versions).
+
 Keep the `127.0.0.1`. The API has no authentication, and without that address the port would be open to the network.
 
 To build the image from a local copy, save the model with `train_model.py` first:
