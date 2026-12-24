@@ -28,14 +28,16 @@ Every choice below was made inside the training months, so the validation months
 
 ## Result
 
-`python scripts/evaluate_model.py` prints these figures and the trees. In the validation months:
+| Months | Alarm | Detected | False alarms | Median notice |
+| --- | --- | --- | --- | --- |
+| Validation: September and October | `error` rule | 102 of 102 | 412 | 23 hours |
+| | Main model | 102 of 102 | 19 | 23 hours |
+| Test: November and December | `error` rule | 104 of 104 | 378 | 23 hours |
+| | Main model | 104 of 104 | 27 | 23 hours |
 
-| | Detected | False alarms | Median notice |
-| --- | --- | --- | --- |
-| `error` rule | 102 of 102 | 412 | 23 hours |
-| Main model | 102 of 102 | 19 | 23 hours |
+The test months were measured once, after everything else was fixed. Both periods use the same four trees, fitted on the training months. `python scripts/evaluate_model.py` prints the validation figures and the trees, and `python scripts/final_comparison.py` prints the test figures.
 
-The alarms also name the right component. The 102 failures involve 106 components, and the tree of every one of them raised the alarm. There are still 19 false alarms when an alarm is right only if the component that it names fails within 48 hours.
+The alarms also name the right component. The failures involve 106 components in validation and 110 in test, and the tree of every one of them raised the alarm. The false alarms are still 19 and 27 when an alarm is right only if the component that it names fails within 48 hours.
 
 Fitted on every training month, the four trees come down to this:
 
@@ -53,4 +55,5 @@ Which error goes with which sensor was learned from the data.
 - **The model cuts false alarms and does not add notice.** Like the rule, it waits for the error. Warning earlier means acting on a sensor alone, and 72% of the sustained shifts are harmless.
 - A model this small is enough because the simulated failures all follow the same pattern. Real equipment would need the comparison to be repeated, and probably a larger model.
 - The model is not saved to disk. Fitting it takes seconds, and the phase that serves it will choose the format.
-- The test months have not been used.
+- **The test months are spent.** A later model can be compared on them, but not chosen or tuned with them. The unit tests leave these figures out on purpose, because a failing test would show how every change scores on those months.
+- Those months were not completely unseen: the audit had already described the whole year, as [ADR 0002](0002-evaluation-protocol.md) explains.
