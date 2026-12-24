@@ -9,13 +9,16 @@ description = "Predictive maintenance on fleet telemetry: reproducible data, lea
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168,<1",
     "pandas>=3.0,<4",
     "pyarrow>=27,<28",
     "scikit-learn>=1.10,<2",
+    "uvicorn>=0.58,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "httpx2>=2.18,<3",
     "pytest>=9.0,<10",
     "ruff>=0.14",
 ]
