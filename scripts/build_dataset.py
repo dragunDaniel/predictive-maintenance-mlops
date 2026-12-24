@@ -1,4 +1,4 @@
-"""Build data/processed/inputs.parquet and data/processed/targets.parquet from the raw files."""
+"""Build the inputs, targets and features tables in data/processed/ from the raw files."""
 
 import sys
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 from pdm.data.acquisition import verify_manifest
 from pdm.data.etl import build_inputs, build_targets
 from pdm.data.schemas import RAW_SCHEMAS, RawDataError, load_raw_table
+from pdm.features.windows import build_features
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
@@ -16,7 +17,12 @@ def main() -> int:
     try:
         verify_manifest(RAW_DIR)
         raw = {name: load_raw_table(RAW_DIR, name) for name in RAW_SCHEMAS}
-        tables = {"inputs": build_inputs(raw), "targets": build_targets(raw)}
+        inputs = build_inputs(raw)
+        tables = {
+            "inputs": inputs,
+            "targets": build_targets(raw),
+            "features": build_features(inputs),
+        }
     except RawDataError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
