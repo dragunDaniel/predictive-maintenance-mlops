@@ -7,16 +7,11 @@ import pandas as pd
 import pytest
 
 from pdm.data.audit import count_missing_readings, count_problems, measure
-from pdm.data.schemas import RAW_SCHEMAS, load_raw_table
+from pdm.data.schemas import RAW_SCHEMAS
 
 PRIMARY_KEY = RAW_SCHEMAS["telemetry"].primary_key
 MACHINE_IDS = pd.Series([1, 2])
 ROW = 5
-
-
-@pytest.fixture(scope="module")
-def tables(raw_dir) -> dict[str, pd.DataFrame]:
-    return {name: load_raw_table(raw_dir, name) for name in RAW_SCHEMAS}
 
 
 @pytest.fixture
