@@ -54,6 +54,6 @@ Which error goes with which sensor was learned from the data.
 
 - **The model cuts false alarms and does not add notice.** Like the rule, it waits for the error. Warning earlier means acting on a sensor alone, and 72% of the sustained shifts are harmless.
 - A model this small is enough because the simulated failures all follow the same pattern. Real equipment would need the comparison to be repeated, and probably a larger model.
-- The model is not saved to disk. Fitting it takes seconds, and the phase that serves it will choose the format.
+- Fitting the model takes seconds. [ADR 0005](0005-prediction-api.md) decides how it is saved and served.
 - **The test months are spent.** A later model can be compared on them, but not chosen or tuned with them. The unit tests leave these figures out on purpose, because a failing test would show how every change scores on those months.
 - Those months were not completely unseen: the audit had already described the whole year, as [ADR 0002](0002-evaluation-protocol.md) explains.
